@@ -62,6 +62,20 @@ def find_arc_icon(arc_name: str, icons_dir: Path = ICONS_DIR) -> str:
     return ""
 
 
+CLASSES_ICONS_DIR = ICONS_DIR / "classes"
+
+
+def find_arc_class_icon(arc_name: str, classes_dir: Path = CLASSES_ICONS_DIR) -> str:
+    """Return class emblem filename inside classes_dir for arc_name, or empty string if absent."""
+    if not classes_dir.is_dir():
+        return ""
+    for ext in _ICON_EXTS:
+        cand = classes_dir / f"{arc_name}{ext}"
+        if cand.is_file():
+            return cand.name
+    return ""
+
+
 
 def _pick_existing_path(candidates: Tuple[Path, ...], fallback: Path) -> Path:
     for cand in candidates:
@@ -125,157 +139,200 @@ _RAID_PLAYER_RE = re.compile(
 
 CATEGORIES = [
     "Все",
-    "Летающие",
-    "Наземные",
-    "Турели",
-    "Боссы / шагоходы",
+    "Малые летающие",
+    "Крупные летающие",
+    "Малые наземные",
+    "Крупные наземные",
+    "Гигантские",
 ]
 
 # Official metadata for the 21 ARCs in Ares.Structs.Game.Enemies.Arcs.All
 _ARC_META: Dict[str, Dict[str, str]] = {
     "Wasp": {
         "ru": "Оса",
-        "category": "Летающие",
+        "category": "Малые летающие",
+        "arcClass": "Combat Drone",
+        "arcClassRu": "Боевой дрон",
         "desc": "Малый небронированный дрон, стреляющий лёгкими патронами. Редко летает в одиночку.",
         "enDesc": "A small unarmored drone that shoots light ammo at Raiders; rarely found alone.",
         "classHint": "C_LightDrone_02",
     },
     "Hornet": {
         "ru": "Шершень",
-        "category": "Летающие",
+        "category": "Малые летающие",
+        "arcClass": "Combat Drone",
+        "arcClassRu": "Боевой дрон",
         "desc": "Средний дрон с 2 бронированными передними роторами. Патрулирует с Осами или охраняет крупных ARC.",
         "enDesc": "A medium drone with 2 armored front rotors, patrolling with Wasps or guarding larger ground ARCs.",
         "classHint": "C_LightDrone_Elite",
     },
     "Pop": {
         "ru": "Поп",
-        "category": "Наземные",
+        "category": "Малые наземные",
+        "arcClass": "Ball",
+        "arcClassRu": "Шар",
         "desc": "Малый небронированный катящийся ARC. Взрывается при приближении.",
         "enDesc": "A small unarmored rolling ARC. Detonates when approached.",
         "classHint": "C_RollBot_Pop",
     },
     "Firefly": {
         "ru": "Светлячок",
-        "category": "Летающие",
+        "category": "Малые летающие",
+        "arcClass": "Combat Drone",
+        "arcClassRu": "Боевой дрон",
         "desc": "Тяжелобронированный дрон с огнемётом на подвесе для ближней огневой поддержки.",
         "enDesc": "Heavily armored drone equipped with a gimbal-mounted flamethrower.",
         "classHint": "C_EliteDrone_Flamethrower",
     },
     "Rocketeer": {
         "ru": "Ракетчик",
-        "category": "Летающие",
+        "category": "Крупные летающие",
+        "arcClass": "Combat Drone",
+        "arcClassRu": "Боевой дрон",
         "desc": "Грозный летающий ARC с мощными ракетными атаками и уроном по площади.",
         "enDesc": "A formidable flying ARC unit equipped with powerful rocket attacks and area-of-effect damage.",
         "classHint": "C_HeavyDrone_Missile",
     },
     "Snitch": {
         "ru": "Стукач",
-        "category": "Летающие",
+        "category": "Малые летающие",
+        "arcClass": "Reconnaissance Drone",
+        "arcClassRu": "Разведывательный дрон",
         "desc": "Безоружный трёхроторный дрон-разведчик. При обнаружении вызывает подкрепление (обычно 2 Осы и 1 Шершень).",
         "enDesc": "A small unarmed 3-rotor drone that calls backup (usually 2 Wasps and 1 Hornet) when a Raider is detected.",
         "classHint": "C_SnitchBot_01",
     },
     "Turret": {
         "ru": "Турель",
-        "category": "Турели",
+        "category": "Малые наземные",
+        "arcClass": "Turret",
+        "arcClassRu": "Турель",
         "desc": "Малая небронированная поворотная турель, постоянно сканирующая движение; чаще всего крепится на стенах внутри зданий.",
         "enDesc": "A small unarmored rotating turret that scans for movement, usually mounted on indoor walls.",
         "classHint": "C_Turret",
     },
     "Sentinel": {
         "ru": "Часовой",
-        "category": "Турели",
+        "category": "Малые наземные",
+        "arcClass": "Turret",
+        "arcClassRu": "Турель",
         "desc": "Небронированная снайперская турель на крышах и уступах с уязвимой капсулой на поворотном рычаге.",
         "enDesc": "An unarmored sniper turret perched on buildings and ledges, with a small vulnerable capsule on its swiveling arm.",
         "classHint": "C_Sniper",
     },
     "Fireball": {
         "ru": "Огненный шар",
-        "category": "Наземные",
+        "category": "Малые наземные",
+        "arcClass": "Ball",
+        "arcClassRu": "Шар",
         "desc": "Малый бронированный катящийся ARC, стреляющий огнём.",
         "enDesc": "A small armored rolling ARC that shoots fire.",
         "classHint": "C_RollBot_Flamethrower",
     },
     "Tick": {
         "ru": "Клещ",
-        "category": "Наземные",
+        "category": "Малые наземные",
+        "arcClass": "Hexapod",
+        "arcClassRu": "Гексапод",
         "desc": "Малый небронированный ARC, прячется на стенах и потолках зданий; прыгает на рейдеров и цепляется к ним.",
         "enDesc": "A small unarmored ARC that hides on walls or ceilings inside buildings, leaping to latch onto Raiders.",
         "classHint": "C_TickBot",
     },
     "Comet": {
         "ru": "Комета",
-        "category": "Наземные",
+        "category": "Малые наземные",
+        "arcClass": "Ball",
+        "arcClassRu": "Шар",
         "desc": "ARC, который таранит рейдеров и самоуничтожается с широким радиусом поражения.",
         "enDesc": "ARC machine that charges Raiders and self-destructs for wide-area damage.",
         "classHint": "C_Rollbot_Boom",
     },
     "Surveyor": {
         "ru": "Геодезист",
-        "category": "Наземные",
+        "category": "Малые наземные",
+        "arcClass": "Ball",
+        "arcClassRu": "Шар",
         "desc": "Крупнейший из катящихся ARC; периодически останавливается для передачи сигналов и обычно убегает от рейдеров.",
         "enDesc": "The largest rolling ARC. Stops periodically to transmit signals and usually runs away from Raiders.",
         "classHint": "C_RollBot_01_Blockout_Normal",
     },
     "Shredder": {
         "ru": "Шреддер",
-        "category": "Наземные",
+        "category": "Малые наземные",
+        "arcClass": "Hover Drone",
+        "arcClassRu": "Парящий дрон",
         "desc": "Опасный ARC из Стелла Монтис, проверяющий реакцию рейдеров в ближнем бою.",
         "enDesc": "First encountered in Stella Montis, challenging Raiders to stay sharp in close-quarter encounters.",
         "classHint": "C_Shredder",
     },
     "Spotter": {
         "ru": "Наводчик",
-        "category": "Летающие",
+        "category": "Малые летающие",
+        "arcClass": "Reconnaissance Drone",
+        "arcClassRu": "Разведывательный дрон",
         "desc": "Безоружный ARC, подсвечивающий рейдеров лазером для точного наведения Бомбардира.",
         "enDesc": "Unarmed ARC that laser-marks Raiders in line of sight so the Bombardier can target them accurately.",
         "classHint": "C_Spotter",
     },
     "Skulker": {
         "ru": "Сталкер",
-        "category": "Летающие",
+        "category": "Малые наземные",
+        "arcClass": "Hover Drone",
+        "arcClassRu": "Парящий дрон",
         "desc": "Малый парящий ARC с хвостовой турелью под тяжёлые боеприпасы.",
         "enDesc": "Small hovering ARC that attacks with a tail-mounted turret using heavy ammo.",
         "classHint": "C_Skulker",
     },
     "Leaper": {
         "ru": "Прыгун",
-        "category": "Боссы / шагоходы",
+        "category": "Крупные наземные",
+        "arcClass": "Quadruped",
+        "arcClassRu": "Квадрупед",
         "desc": "Крупный тяжелобронированный паукообразный ARC с огромным прыжком и мощной ударной волной.",
         "enDesc": "A large heavily armored spider-like ARC capable of extreme jumps and a heavy-damage shockwave.",
         "classHint": "C_Meerkat",
     },
     "Bastion": {
         "ru": "Бастион",
-        "category": "Боссы / шагоходы",
+        "category": "Крупные наземные",
+        "arcClass": "Hexapod",
+        "arcClassRu": "Гексапод",
         "desc": "Массивный тяжелобронированный ARC с автоматическим миниганом, обычно с воздушным прикрытием.",
         "enDesc": "A hulking heavily armored ARC housing a fully automatic minigun, normally backed by air support.",
         "classHint": "C_BullCrab_01",
     },
     "Bombardier": {
         "ru": "Бомбардир",
-        "category": "Боссы / шагоходы",
+        "category": "Крупные наземные",
+        "arcClass": "Hexapod",
+        "arcClassRu": "Гексапод",
         "desc": "Крупный небронированный ARC с миномётом; всегда сопровождается 2 Наводчиками.",
         "enDesc": "A large unarmored ARC that launches mortars at exposed Raiders, always accompanied by 2 Spotters.",
         "classHint": "C_ChonkPlatform_Mortar",
     },
     "Queen": {
         "ru": "Королева",
-        "category": "Боссы / шагоходы",
+        "category": "Гигантские",
+        "arcClass": "Hexapod",
+        "arcClassRu": "Гексапод",
         "desc": "Гигантский смертоносный ARC с артиллерийскими установками и лучом; охраняет Харвестер.",
         "enDesc": "A very large, lethal ARC armed with artillery pods and a devastating beam; guards the Harvester.",
         "classHint": "C_Chonk",
     },
     "Bully": {
         "ru": "Задира",
-        "category": "Боссы / шагоходы",
+        "category": "Крупные наземные",
+        "arcClass": "Quadruped",
+        "arcClassRu": "Квадрупед",
         "desc": "Крупный маневренный ARC с дробовиком и кассетным гранатомётом на голове.",
         "enDesc": "Large, agile dog-like ARC armed with a shotgun and head-mounted cluster bomb launcher.",
         "classHint": "C_Tarragon_01",
     },
     "Matriarch": {
         "ru": "Матриарх",
-        "category": "Боссы / шагоходы",
+        "category": "Гигантские",
+        "arcClass": "Hexapod",
+        "arcClassRu": "Гексапод",
         "desc": "Внушительный ARC, на фоне которого Королева кажется дружелюбной; появляется при особом условии карты.",
         "enDesc": "An imposing ARC machine that makes the Queen look friendly; found during a specific map condition.",
         "classHint": "C_Matriarch",
@@ -292,6 +349,8 @@ class ArcEntry:
     category: str
     description: str
     en_description: str = ""
+    arc_class: str = ""
+    arc_class_ru: str = ""
     class_path: str = ""
     spawn_cost: Optional[int] = None
     in_server_enum: bool = True
@@ -349,9 +408,11 @@ def load_arc_catalog(gd_dir: Path = GAMEDATA_DIR) -> Tuple[List[ArcEntry], Dict[
     for name in arc_names:
         meta = _ARC_META.get(name, {})
         ru = meta.get("ru") or name
-        cat = meta.get("category") or "Наземные"
+        cat = meta.get("category") or "Малые наземные"
         desc = meta.get("desc") or ""
         en_desc = meta.get("enDesc") or desc
+        arc_cls = meta.get("arcClass") or ""
+        arc_cls_ru = meta.get("arcClassRu") or arc_cls
         hint = (meta.get("classHint") or "").lower()
         class_path = ""
         spawn_cost: Optional[int] = None
@@ -363,6 +424,8 @@ def load_arc_catalog(gd_dir: Path = GAMEDATA_DIR) -> Tuple[List[ArcEntry], Dict[
             category=cat,
             description=desc,
             en_description=en_desc,
+            arc_class=arc_cls,
+            arc_class_ru=arc_cls_ru,
             class_path=class_path,
             spawn_cost=spawn_cost,
             in_server_enum=True,
@@ -941,9 +1004,12 @@ class AppState:
                     "category": a.category,
                     "description": a.description,
                     "enDescription": a.en_description or a.description,
+                    "arcClass": a.arc_class,
+                    "arcClassRu": a.arc_class_ru,
                     "classPath": a.class_path,
                     "spawnCost": a.spawn_cost,
                     "icon": find_arc_icon(a.name),
+                    "classIcon": find_arc_class_icon(a.name),
                 }
                 for a in self.arcs
             ],
@@ -1037,6 +1103,25 @@ def _make_handler(state: AppState):
             if path == "/api/log":
                 with state.log_lock:
                     self._send_json(HTTPStatus.OK, {"log": list(state.spawn_log)})
+                return
+
+            if path.startswith("/icon/classes/"):
+                fname = urllib.parse.unquote(path[len("/icon/classes/"):])
+                if not _SAFE_ICON_NAME_RE.match(fname):
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid class icon name"})
+                    return
+                cls_root = CLASSES_ICONS_DIR.resolve()
+                target = (cls_root / fname).resolve()
+                try:
+                    target.relative_to(cls_root)
+                except ValueError:
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden"})
+                    return
+                if not target.is_file():
+                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "Class icon not found"})
+                    return
+                mime = _ICON_MIME.get(target.suffix.lower(), "application/octet-stream")
+                self._send_bytes(HTTPStatus.OK, target.read_bytes(), mime, cache="public, max-age=86400")
                 return
 
             if path.startswith("/icon/"):

@@ -161,22 +161,39 @@
     .arc-card:hover { border-color: var(--border-hi); background: var(--surface-2); transform: translateY(-1px); }
     .arc-card.selected { border-color: var(--accent); background: linear-gradient(180deg, rgba(232,163,58,0.12), var(--surface)); }
     .arc-thumb {
+      position: relative;
       width: 100%; height: 108px; border-radius: var(--radius-sm);
       background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.08), var(--bg) 75%);
       border: 1px solid var(--border); overflow: hidden;
       display: grid; place-items: center; margin-bottom: 4px;
     }
-    .arc-thumb img {
+    .arc-thumb img.arc-photo {
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .arc-thumb.empty { display: none; }
+    .arc-class-badge {
+      position: absolute; top: 6px; right: 6px;
+      width: 28px; height: 28px; border-radius: 7px;
+      background: rgba(14, 17, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: grid; place-items: center; padding: 3px;
+      pointer-events: auto;
+    }
+    .arc-class-badge img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+    }
+    .arc-class-badge.empty { display: none; }
     .sel-preview {
+      position: relative;
       width: 100%; height: 164px; border-radius: var(--radius-sm);
       background: radial-gradient(circle at 50% 45%, rgba(232,163,58,0.10), var(--bg) 75%);
       border: 1px solid var(--border); overflow: hidden;
       display: grid; place-items: center;
     }
-    .sel-preview img {
+    .sel-preview img.arc-photo {
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .sel-preview.empty { display: none; }
@@ -308,7 +325,7 @@
     <div class="side-pane">
       <div class="panel">
         <div id="selPanelTitle" class="panel-title"></div>
-        <div id="selPreview" class="sel-preview empty"><img id="selPreviewImg" alt="" loading="lazy" /></div>
+        <div id="selPreview" class="sel-preview empty"><img id="selPreviewImg" class="arc-photo" alt="" loading="lazy" /><div id="selClassBadge" class="arc-class-badge empty"><img id="selClassImg" alt="" /></div></div>
         <div id="selTitle" style="font-weight:700;font-size:16px;">—</div>
         <div id="selDesc" style="font-size:12px;color:var(--muted);"></div>
       </div>
@@ -384,10 +401,11 @@
 
     const CAT_I18N = {
       "Все": { ru: "Все", en: "All" },
-      "Летающие": { ru: "Летающие", en: "Flying" },
-      "Наземные": { ru: "Наземные", en: "Ground" },
-      "Турели": { ru: "Турели", en: "Turrets" },
-      "Боссы / шагоходы": { ru: "Боссы / шагоходы", en: "Bosses / Walkers" },
+      "Малые летающие": { ru: "Малые летающие", en: "Flying (Small)" },
+      "Крупные летающие": { ru: "Крупные летающие", en: "Flying (Large)" },
+      "Малые наземные": { ru: "Малые наземные", en: "Ground (Small)" },
+      "Крупные наземные": { ru: "Крупные наземные", en: "Ground (Large)" },
+      "Гигантские": { ru: "Гигантские", en: "Giant ARC" },
     };
 
     const I18N = {
@@ -534,6 +552,7 @@
     const catLabel = (cat) => (CAT_I18N[cat] && CAT_I18N[cat][state.lang]) || cat;
     const arcDisplayName = (arc) => state.lang === "en" ? arc.name : (arc.ruName || arc.name);
     const arcDisplayDesc = (arc) => state.lang === "en" ? (arc.enDescription || arc.description) : (arc.description || arc.enDescription);
+    const arcClassLabel = (arc) => state.lang === "en" ? (arc.arcClass || "") : (arc.arcClassRu || arc.arcClass || "");
 
     function toast(msg) {
       const el = $("toast");
@@ -628,9 +647,13 @@
       const arc = state.selectedArc;
       const box = $("selPreview");
       const img = $("selPreviewImg");
+      const clsBadge = $("selClassBadge");
+      const clsImg = $("selClassImg");
       if (!arc) {
         box.classList.add("empty");
         img.removeAttribute("src");
+        clsBadge.classList.add("empty");
+        clsImg.removeAttribute("src");
         $("selTitle").textContent = "—";
         $("selDesc").textContent = tr("selDescFallback");
         return;
@@ -644,8 +667,20 @@
         box.classList.add("empty");
         img.removeAttribute("src");
       }
+      const clsName = arcClassLabel(arc);
+      if (arc.classIcon) {
+        clsImg.onerror = () => clsBadge.classList.add("empty");
+        clsImg.alt = clsName;
+        clsBadge.title = clsName;
+        clsImg.src = "/icon/classes/" + encodeURIComponent(arc.classIcon);
+        clsBadge.classList.remove("empty");
+      } else {
+        clsBadge.classList.add("empty");
+        clsImg.removeAttribute("src");
+      }
       $("selTitle").textContent = state.lang === "en" ? arc.name : `${arc.ruName} (${arc.name})`;
-      $("selDesc").textContent = `${catLabel(arc.category)} · ${arcDisplayDesc(arc)}`;
+      const metaLine = clsName ? `${catLabel(arc.category)} · ${clsName}` : catLabel(arc.category);
+      $("selDesc").textContent = `${metaLine} — ${arcDisplayDesc(arc)}`;
     }
 
     function renderCategories() {
@@ -689,8 +724,12 @@
         const card = document.createElement("div");
         const isSel = state.selectedArc && state.selectedArc.name === arc.name;
         card.className = "arc-card" + (isSel ? " selected" : "");
+        const clsName = arcClassLabel(arc);
+        const clsBadgeHtml = arc.classIcon
+          ? `<div class="arc-class-badge" title="${escapeHtml(clsName)}"><img src="/icon/classes/${encodeURIComponent(arc.classIcon)}" alt="${escapeHtml(clsName)}" loading="lazy" onerror="this.parentElement.classList.add('empty')" /></div>`
+          : "";
         const thumbHtml = arc.icon
-          ? `<div class="arc-thumb"><img src="/icon/${encodeURIComponent(arc.icon)}" alt="${escapeHtml(arc.name)}" loading="lazy" onerror="this.parentElement.classList.add('empty')" /></div>`
+          ? `<div class="arc-thumb"><img class="arc-photo" src="/icon/${encodeURIComponent(arc.icon)}" alt="${escapeHtml(arc.name)}" loading="lazy" onerror="this.parentElement.classList.add('empty')" />${clsBadgeHtml}</div>`
           : "";
         const dispName = arcDisplayName(arc);
         const enSubHtml = dispName.toLowerCase() !== (arc.name || "").toLowerCase()

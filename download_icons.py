@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Downloads ARC preview images (360px WebP) for ARES ARC Spawner into ./icons/.
+Downloads ARC preview photos (360px WebP) and white class emblem icons (70px WebP)
+for ARES ARC Spawner into ./icons/ and ./icons/classes/.
 Zero third-party dependencies (stdlib only).
 
 By default, fetches the pre-packaged archive from Google Drive (works even when
@@ -15,19 +16,18 @@ import http.cookiejar
 import io
 import os
 import re
-import sys
 import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
 from typing import Dict
 
-DEFAULT_FILE_ID = "1YO-6GJddTP-X_qwg5UmsiW_3XTEaGrNw"
+DEFAULT_FILE_ID = "18KBdOtsDU39wkddyTKUyoKWAGykyEGHG"
 TOOL_DIR = Path(__file__).resolve().parent
 DEFAULT_OUT_DIR = TOOL_DIR / "icons"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
-# Direct public URLs from https://arcraiders.wiki/wiki/ARC (360px WebP thumbnails)
+# Direct public URLs from https://arcraiders.wiki/wiki/ARC (360px WebP preview photos)
 WIKI_ICON_URLS: Dict[str, str] = {
     "Wasp": "https://arcraiders.wiki/w/images/thumb/1/17/ARC_Wasp.png/360px-ARC_Wasp.png.webp",
     "Hornet": "https://arcraiders.wiki/w/images/thumb/f/f7/ARC_Hornet.png/360px-ARC_Hornet.png.webp",
@@ -50,6 +50,31 @@ WIKI_ICON_URLS: Dict[str, str] = {
     "Queen": "https://arcraiders.wiki/w/images/thumb/1/1d/ARC_Queen.png/360px-ARC_Queen.png.webp",
     "Bully": "https://arcraiders.wiki/w/images/thumb/9/97/ARC_Bully.png/360px-ARC_Bully.png.webp",
     "Matriarch": "https://arcraiders.wiki/w/images/thumb/4/49/ARC_Matriarch.png/360px-ARC_Matriarch.png.webp",
+}
+
+# Direct public URLs from https://arcraiders.wiki/wiki/ARC (70px WebP white class icons)
+WIKI_CLASS_ICON_URLS: Dict[str, str] = {
+    "Wasp": "https://arcraiders.wiki/w/images/thumb/7/7f/Icon_ARC_Wasp.png/70px-Icon_ARC_Wasp.png.webp",
+    "Hornet": "https://arcraiders.wiki/w/images/thumb/6/6d/Icon_ARC_Hornet.png/70px-Icon_ARC_Hornet.png.webp",
+    "Firefly": "https://arcraiders.wiki/w/images/thumb/c/c6/Icon_ARC_Firefly.png/70px-Icon_ARC_Firefly.png.webp",
+    "Rocketeer": "https://arcraiders.wiki/w/images/thumb/1/17/Icon_ARC_Rocketeer.png/70px-Icon_ARC_Rocketeer.png.webp",
+    "Snitch": "https://arcraiders.wiki/w/images/thumb/5/5e/Icon_ARC_Snitch.png/70px-Icon_ARC_Snitch.png.webp",
+    "Spotter": "https://arcraiders.wiki/w/images/thumb/c/ca/Icon_ARC_Spotter.png/70px-Icon_ARC_Spotter.png.webp",
+    "Skulker": "https://arcraiders.wiki/w/images/thumb/6/63/Icon_ARC_Skulker.png/70px-Icon_ARC_Skulker.png.webp",
+    "Pop": "https://arcraiders.wiki/w/images/thumb/5/57/Icon_ARC_Pop.png/70px-Icon_ARC_Pop.png.webp",
+    "Fireball": "https://arcraiders.wiki/w/images/thumb/c/cc/Icon_ARC_Fireball.png/70px-Icon_ARC_Fireball.png.webp",
+    "Tick": "https://arcraiders.wiki/w/images/thumb/7/7c/Icon_ARC_Tick.png/70px-Icon_ARC_Tick.png.webp",
+    "Comet": "https://arcraiders.wiki/w/images/thumb/5/59/Icon_ARC_Comet.png/70px-Icon_ARC_Comet.png.webp",
+    "Surveyor": "https://arcraiders.wiki/w/images/thumb/b/b1/Icon_ARC_Surveyor.png/70px-Icon_ARC_Surveyor.png.webp",
+    "Shredder": "https://arcraiders.wiki/w/images/thumb/b/b6/Icon_ARC_Shredder.png/70px-Icon_ARC_Shredder.png.webp",
+    "Turret": "https://arcraiders.wiki/w/images/thumb/5/54/Icon_ARC_Turret.png/70px-Icon_ARC_Turret.png.webp",
+    "Sentinel": "https://arcraiders.wiki/w/images/thumb/f/f1/Icon_ARC_Sentinel.png/70px-Icon_ARC_Sentinel.png.webp",
+    "Leaper": "https://arcraiders.wiki/w/images/thumb/2/2e/Icon_ARC_Leaper.png/70px-Icon_ARC_Leaper.png.webp",
+    "Bastion": "https://arcraiders.wiki/w/images/thumb/b/b8/Icon_ARC_Bastion.png/70px-Icon_ARC_Bastion.png.webp",
+    "Bombardier": "https://arcraiders.wiki/w/images/thumb/0/07/Icon_ARC_Bombardier.png/70px-Icon_ARC_Bombardier.png.webp",
+    "Queen": "https://arcraiders.wiki/w/images/thumb/3/3f/Icon_ARC_Queen.png/70px-Icon_ARC_Queen.png.webp",
+    "Bully": "https://arcraiders.wiki/w/images/thumb/0/04/Icon_ARC_Bully.png/70px-Icon_ARC_Bully.png.webp",
+    "Matriarch": "https://arcraiders.wiki/w/images/thumb/2/26/Icon_ARC_Matriarch.png/70px-Icon_ARC_Matriarch.png.webp",
 }
 
 _ALLOWED_EXTS = (".webp", ".png", ".jpg", ".jpeg")
@@ -98,39 +123,58 @@ def _download_from_gdrive(file_id: str) -> bytes:
     return data
 
 
-def _unpack_zip(raw: bytes, out_dir: Path) -> int:
+def _unpack_zip(raw: bytes, out_dir: Path) -> tuple[int, int]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    count = 0
+    cls_dir = out_dir / "classes"
+    cls_dir.mkdir(parents=True, exist_ok=True)
+    previews = 0
+    classes = 0
     with zipfile.ZipFile(io.BytesIO(raw)) as zf:
         for info in zf.infolist():
             if info.is_dir():
                 continue
-            name = os.path.basename(info.filename)
+            norm = info.filename.replace("\\", "/").lstrip("/")
+            name = os.path.basename(norm)
             if not name or not name.lower().endswith(_ALLOWED_EXTS):
                 continue
-            dest = out_dir / name
+            if norm.startswith("classes/"):
+                dest = cls_dir / name
+                classes += 1
+            else:
+                dest = out_dir / name
+                previews += 1
             with zf.open(info) as src, dest.open("wb") as dst:
                 dst.write(src.read())
-            count += 1
-    return count
+    return previews, classes
 
 
-def _download_from_wiki(out_dir: Path) -> int:
+def _download_from_wiki(out_dir: Path) -> tuple[int, int]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    count = 0
+    cls_dir = out_dir / "classes"
+    cls_dir.mkdir(parents=True, exist_ok=True)
+    previews = 0
+    classes = 0
     for name, url in WIKI_ICON_URLS.items():
         ext = ".webp" if url.lower().endswith(".webp") else ".png"
         dest = out_dir / f"{name}{ext}"
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=20) as resp:
             dest.write_bytes(resp.read())
-        print(f"OK {name} -> {dest.name}")
-        count += 1
-    return count
+        print(f"OK {dest.name}")
+        previews += 1
+    for name, url in WIKI_CLASS_ICON_URLS.items():
+        ext = ".webp" if url.lower().endswith(".webp") else ".png"
+        dest = cls_dir / f"{name}{ext}"
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            dest.write_bytes(resp.read())
+        print(f"OK classes/{dest.name}")
+        classes += 1
+    return previews, classes
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Download ARC preview icons for ARES ARC Spawner.")
+    ap = argparse.ArgumentParser(description="Download ARC preview photos and class icons for ARES ARC Spawner.")
     ap.add_argument("--source", choices=("gdrive", "wiki"), default="gdrive", help="Download source (default: gdrive)")
     ap.add_argument("--file-id", default=DEFAULT_FILE_ID, help="Google Drive file ID or share URL")
     ap.add_argument("--out", default=str(DEFAULT_OUT_DIR), help="Output directory (default: ./icons)")
@@ -138,16 +182,16 @@ def main() -> int:
 
     out_dir = Path(args.out).resolve()
     if args.source == "wiki":
-        print(f"Downloading {len(WIKI_ICON_URLS)} ARC images from arcraiders.wiki into {out_dir} ...")
-        count = _download_from_wiki(out_dir)
+        print(f"Downloading ARC images and class icons from arcraiders.wiki into {out_dir} ...")
+        previews, classes = _download_from_wiki(out_dir)
     else:
         fid = _extract_drive_file_id(args.file_id)
         print(f"Downloading icon pack ({fid}) from Google Drive ...")
         raw = _download_from_gdrive(fid)
         print(f"Downloaded {len(raw) / 1024:.1f} KB, extracting into {out_dir} ...")
-        count = _unpack_zip(raw, out_dir)
+        previews, classes = _unpack_zip(raw, out_dir)
 
-    print(f"Done! Extracted {count} ARC icons into {out_dir}")
+    print(f"Done! Extracted {previews} previews + {classes} class icons into {out_dir}")
     return 0
 
 
