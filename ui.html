@@ -155,11 +155,18 @@
     }
     .arc-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
-      transition: border-color 0.14s, transform 0.12s, background 0.14s;
+      padding: 11px; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
-    .arc-card:hover { border-color: var(--border-hi); background: var(--surface-2); transform: translateY(-1px); }
-    .arc-card.selected { border-color: var(--accent); background: linear-gradient(180deg, rgba(232,163,58,0.12), var(--surface)); }
+    .arc-card:hover {
+      border-color: var(--border-hi); background: var(--surface-2);
+      transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .arc-card.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(232, 163, 58, 0.13), var(--surface) 62%);
+      box-shadow: 0 0 0 1px rgba(232, 163, 58, 0.35), 0 8px 24px rgba(232, 163, 58, 0.12);
+    }
     .arc-thumb {
       position: relative;
       width: 100%; height: 108px; border-radius: var(--radius-sm);
@@ -174,12 +181,15 @@
     .arc-class-badge {
       position: absolute; top: 6px; right: 6px;
       width: 28px; height: 28px; border-radius: 7px;
-      background: rgba(14, 17, 22, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(4px);
+      background: rgba(10, 13, 18, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
       display: grid; place-items: center; padding: 3px;
-      pointer-events: auto;
+      pointer-events: auto; transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .arc-card:hover .arc-class-badge, .sel-preview:hover .arc-class-badge {
+      border-color: rgba(232, 163, 58, 0.55); transform: scale(1.05);
     }
     .arc-class-badge img {
       width: 100%; height: 100%; object-fit: contain; display: block;
@@ -279,6 +289,30 @@
       box-shadow: var(--shadow); display: none; z-index: 60;
     }
     .toast.show { display: block; }
+    .shown-count { margin-left: auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .search-kbd {
+      position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      border: 1px solid var(--border); background: var(--bg);
+      padding: 1px 5px; border-radius: 4px; pointer-events: none;
+    }
+    .empty-state {
+      grid-column: 1 / -1; padding: 40px 20px; text-align: center;
+      border: 1px dashed var(--border); border-radius: var(--radius);
+      background: rgba(22, 27, 34, 0.5); color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .empty-state .empty-title { color: var(--text); font-weight: 600; font-size: 14px; }
+    .dist-presets { display: flex; gap: 5px; margin-top: 2px; }
+    .dist-preset {
+      flex: 1; padding: 3px 0; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 11px; cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .dist-preset:hover { border-color: var(--border-hi); color: var(--text); }
+    .dist-preset.active { border-color: var(--accent); background: var(--accent-dim); color: #ffd38c; }
+    .toast.ok { border-color: rgba(63, 185, 80, 0.5); color: #c8f7cf; }
+    .toast.err { border-color: rgba(248, 81, 73, 0.55); color: #ffd0cd; }
   </style>
 </head>
 <body>
@@ -299,6 +333,7 @@
     </div>
     <div class="search-wrap">
       <input id="searchInput" class="search-input" type="text" />
+      <span id="searchKbd" class="search-kbd">/</span>
       <button id="searchClear" class="search-clear">×</button>
     </div>
   </div>
@@ -307,6 +342,7 @@
     <div class="strip-row">
       <span id="catLabel" class="strip-label"></span>
       <div id="catRow" class="strip-row"></div>
+      <span id="shownCount" class="shown-count"></span>
     </div>
     <div class="strip-row">
       <span id="raidLabel" class="strip-label"></span>
@@ -349,6 +385,12 @@
               <button type="button" id="distPlus">+</button>
             </div>
           </div>
+        </div>
+        <div class="dist-presets" id="distPresets">
+          <button type="button" class="dist-preset" data-dist="5">5 m</button>
+          <button type="button" class="dist-preset" data-dist="10">10 m</button>
+          <button type="button" class="dist-preset" data-dist="20">20 m</button>
+          <button type="button" class="dist-preset" data-dist="50">50 m</button>
         </div>
         <div class="field">
           <label id="cmdPreviewLabel"></label>
@@ -430,6 +472,9 @@
         playerPh: "raider или ID",
         inRaid: "• в рейде",
         emptyGrid: "Ничего не найдено",
+        emptySub: "Попробуйте изменить запрос или сбросить фильтр.",
+        resetFilters: "Сбросить фильтры",
+        shownFmt: (a, b) => `Показано: ${a} / ${b}`,
         selPanelTitle: "Выбранный ARC",
         selDescFallback: "Выберите карточку слева",
         paramsPanelTitle: "Параметры спавна",
@@ -486,6 +531,9 @@
         playerPh: "raider or ID",
         inRaid: "• in raid",
         emptyGrid: "Nothing found",
+        emptySub: "Try another search query or reset filters.",
+        resetFilters: "Reset filters",
+        shownFmt: (a, b) => `Shown: ${a} / ${b}`,
         selPanelTitle: "Selected ARC",
         selDescFallback: "Select a card on the left",
         paramsPanelTitle: "Spawn parameters",
@@ -554,10 +602,10 @@
     const arcDisplayDesc = (arc) => state.lang === "en" ? (arc.enDescription || arc.description) : (arc.description || arc.enDescription);
     const arcClassLabel = (arc) => state.lang === "en" ? (arc.arcClass || "") : (arc.arcClassRu || arc.arcClass || "");
 
-    function toast(msg) {
+    function toast(msg, kind = "") {
       const el = $("toast");
       el.textContent = msg;
-      el.classList.add("show");
+      el.className = "toast show" + (kind ? " " + kind : "");
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
@@ -641,6 +689,9 @@
       const parts = ["raid", rid, "spawn-arc", arc, player];
       if (state.sendDistanceArg) parts.push(String(dist));
       $("cmdPreview").textContent = parts.join(" ") + (qty > 1 ? `  (×${qty})` : "");
+      document.querySelectorAll(".dist-preset").forEach((b) => {
+        b.classList.toggle("active", parseFloat(b.dataset.dist) === dist);
+      });
     }
 
     function renderSelectedPanel() {
@@ -713,10 +764,26 @@
         );
       });
 
+      const sc = $("shownCount");
+      if (sc) sc.textContent = tr("shownFmt")(filtered.length, state.arcs.length);
       const grid = $("arcGrid");
       grid.innerHTML = "";
       if (!filtered.length) {
-        grid.innerHTML = `<div style="color:var(--muted);padding:18px;">${escapeHtml(tr("emptyGrid"))}</div>`;
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-title">${escapeHtml(tr("emptyGrid"))}</div>
+            <div>${escapeHtml(tr("emptySub"))}</div>
+            <button type="button" class="btn-sec" id="resetFiltersBtn">${escapeHtml(tr("resetFilters"))}</button>
+          </div>`;
+        $("resetFiltersBtn").onclick = () => {
+          state.search = "";
+          state.category = "Все";
+          $("searchInput").value = "";
+          $("searchClear").style.display = "none";
+          $("searchKbd").style.display = "block";
+          renderCategories();
+          renderArcs();
+        };
         return;
       }
 
@@ -973,17 +1040,47 @@
 
     $("langRuBtn").onclick = () => setLang("ru");
     $("langEnBtn").onclick = () => setLang("en");
+    const syncSearchChrome = () => {
+      const has = !!state.search;
+      $("searchClear").style.display = has ? "block" : "none";
+      $("searchKbd").style.display = has ? "none" : "block";
+    };
     $("searchInput").addEventListener("input", (e) => {
       state.search = e.target.value;
-      $("searchClear").style.display = state.search ? "block" : "none";
+      syncSearchChrome();
       renderArcs();
     });
     $("searchClear").onclick = () => {
       $("searchInput").value = "";
       state.search = "";
-      $("searchClear").style.display = "none";
+      syncSearchChrome();
       renderArcs();
+      $("searchInput").focus();
     };
+    document.querySelectorAll(".dist-preset").forEach((btn) => {
+      btn.onclick = () => {
+        $("distInput").value = btn.dataset.dist;
+        updatePreview();
+      };
+    });
+    window.addEventListener("keydown", (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+      if (e.key === "/" && tag !== "input" && tag !== "textarea" && tag !== "select") {
+        e.preventDefault();
+        $("searchInput").focus();
+        $("searchInput").select();
+      } else if (e.key === "Escape") {
+        if ($("connModal").classList.contains("open")) {
+          $("connModal").classList.remove("open");
+        } else if (state.search || document.activeElement === $("searchInput")) {
+          $("searchInput").value = "";
+          state.search = "";
+          syncSearchChrome();
+          renderArcs();
+          $("searchInput").blur();
+        }
+      }
+    });
     $("qtyMinus").onclick = () => { $("qtyInput").value = Math.max(1, (parseInt($("qtyInput").value, 10) || 1) - 1); updatePreview(); };
     $("qtyPlus").onclick = () => { $("qtyInput").value = Math.min(50, (parseInt($("qtyInput").value, 10) || 1) + 1); updatePreview(); };
     $("distMinus").onclick = () => { $("distInput").value = Math.max(1, (parseFloat($("distInput").value) || 10) - 5); updatePreview(); };
