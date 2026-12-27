@@ -701,13 +701,17 @@
         const thumbHtml = arc.icon
           ? `<div class="arc-thumb"><img src="/icon/${encodeURIComponent(arc.icon)}" alt="${escapeHtml(arc.name)}" loading="lazy" onerror="this.parentElement.classList.add('empty')" /></div>`
           : "";
+        const dispName = arcDisplayName(arc);
+        const enSubHtml = dispName.toLowerCase() !== (arc.name || "").toLowerCase()
+          ? `<div class="arc-en">${escapeHtml(arc.name)}</div>`
+          : "";
         card.innerHTML = `
           ${thumbHtml}
           <div class="arc-head">
-            <div class="arc-ru">${escapeHtml(arcDisplayName(arc))}</div>
+            <div class="arc-ru">${escapeHtml(dispName)}</div>
             <span class="arc-badge">${escapeHtml(catLabel(arc.category))}</span>
           </div>
-          <div class="arc-en">${escapeHtml(arc.name)}</div>
+          ${enSubHtml}
           <div class="arc-desc">${escapeHtml(arcDisplayDesc(arc))}</div>
           <div class="arc-foot"><span>${escapeHtml(costText)}</span><span>${arc.classPath ? "gamedata" : "Arcs.All"}</span></div>
         `;
