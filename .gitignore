@@ -1,0 +1,9 @@
+*_settings.json
+*.log
+__pycache__/
+*.pyc
+.env
+*token*
+*.key
+icons/
+*.zip
