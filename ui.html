@@ -188,7 +188,6 @@
     }
     .arc-en { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
     .arc-desc { font-size: 11.5px; color: var(--muted); }
-    .arc-foot { margin-top: auto; padding-top: 4px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 
     .side-pane {
       border-left: 1px solid var(--border); background: var(--surface);
@@ -200,10 +199,6 @@
       min-width: 0;
     }
     .panel-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
-    .sel-tech {
-      font-family: var(--mono); font-size: 11.5px; color: var(--accent);
-      overflow-wrap: anywhere; word-break: break-word; line-height: 1.35;
-    }
     .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .field label { font-size: 11.5px; color: var(--muted); }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -315,7 +310,6 @@
         <div id="selPanelTitle" class="panel-title"></div>
         <div id="selPreview" class="sel-preview empty"><img id="selPreviewImg" alt="" loading="lazy" /></div>
         <div id="selTitle" style="font-weight:700;font-size:16px;">—</div>
-        <div id="selTech" class="sel-tech">—</div>
         <div id="selDesc" style="font-size:12px;color:var(--muted);"></div>
       </div>
 
@@ -638,7 +632,6 @@
         box.classList.add("empty");
         img.removeAttribute("src");
         $("selTitle").textContent = "—";
-        $("selTech").textContent = "—";
         $("selDesc").textContent = tr("selDescFallback");
         return;
       }
@@ -652,7 +645,6 @@
         img.removeAttribute("src");
       }
       $("selTitle").textContent = state.lang === "en" ? arc.name : `${arc.ruName} (${arc.name})`;
-      $("selTech").textContent = arc.classPath || `Arcs.${arc.name}`;
       $("selDesc").textContent = `${catLabel(arc.category)} · ${arcDisplayDesc(arc)}`;
     }
 
@@ -697,7 +689,6 @@
         const card = document.createElement("div");
         const isSel = state.selectedArc && state.selectedArc.name === arc.name;
         card.className = "arc-card" + (isSel ? " selected" : "");
-        const costText = arc.spawnCost != null ? `${tr("costPrefix")} ${arc.spawnCost}` : "—";
         const thumbHtml = arc.icon
           ? `<div class="arc-thumb"><img src="/icon/${encodeURIComponent(arc.icon)}" alt="${escapeHtml(arc.name)}" loading="lazy" onerror="this.parentElement.classList.add('empty')" /></div>`
           : "";
@@ -713,7 +704,6 @@
           </div>
           ${enSubHtml}
           <div class="arc-desc">${escapeHtml(arcDisplayDesc(arc))}</div>
-          <div class="arc-foot"><span>${escapeHtml(costText)}</span><span>${arc.classPath ? "gamedata" : "Arcs.All"}</span></div>
         `;
         card.onclick = () => selectArc(arc);
         grid.appendChild(card);
