@@ -13,6 +13,7 @@ Lightweight, stdlib-only Web UI for spawning and despawning ARCs in **ARES-Serve
 - **White class emblem badges** (`Combat Drone`, `Reconnaissance Drone`, `Hover Drone`, `Ball`, `Turret`, `Quadruped`, `Hexapod`) displayed in the top-right corner of each card and side preview with RU/EN tooltips
 - **RU / EN language toggle** (persisted in `localStorage`)
 - **Configurable spawn distance** sent as the 3rd argument (`spawn-arc <arc> <player> <distance-metres>`) by default
+- **Distance presets & keyboard shortcuts** — quick distance presets (`5/10/20/50 m`) and keyboard shortcuts (`/` to search & `Esc` to clear/close).
 - **Local & remote modes** (loopback `127.0.0.1` via `ares-host.conf` or remote VPN/forwarded port with operator token stored locally in `arc_spawner_settings.json`, gitignored)
 - **F5-safe auto-close**: the local server exits cleanly when you close the app window, while surviving page refreshes
 - **Optional ARC preview photos & class icons** loaded from `./icons/` and `./icons/classes/` (not committed to git)
