@@ -268,6 +268,8 @@
     }
     .log-item.ok { border-color: rgba(63,185,80,0.4); }
     .log-item.err { border-color: rgba(248,81,73,0.4); }
+    .log-item.pickable { cursor: pointer; transition: border-color 0.14s, background 0.14s; }
+    .log-item.pickable:hover { background: var(--surface-2); border-color: var(--accent); }
     .log-time { color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
 
     .modal-backdrop {
@@ -313,12 +315,169 @@
     .dist-preset.active { border-color: var(--accent); background: var(--accent-dim); color: #ffd38c; }
     .toast.ok { border-color: rgba(63, 185, 80, 0.5); color: #c8f7cf; }
     .toast.err { border-color: rgba(248, 81, 73, 0.55); color: #ffd0cd; }
+    /* Shared catalog controls */
+    :root { color-scheme: dark; --muted: #a5b3c4; --border: #303d4e; --accent: #ffb955; }
+    .topbar { flex-wrap: wrap; height: auto; gap: 8px; }
+    .search-wrap { min-width: min(270px,100%); }
+    .search-input { min-height: 38px; }
+    .workspace > *, .strip-row > *, .stepper input, .field { min-width: 0; }
+    .filter-strip { max-height: 30vh; overflow-y: auto; }
+    .filter-strip, .grid-scroll, .detail-panel, .catalog-pane, .side-pane, .log-list {
+      scrollbar-width: thin; scrollbar-color: #455469 transparent;
+    }
+    button, input, select { font-family: inherit; }
+    button { transition: background-color .14s, border-color .14s, box-shadow .14s; }
+    button:not(:disabled):hover { filter: brightness(1.12); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button[aria-busy=true] { opacity: .92; cursor: progress; }
+    button[aria-busy=true]::before {
+      content: ""; display: inline-block; width: .8em; height: .8em; margin-right: 7px;
+      border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+      animation: waiting .75s linear infinite;
+    }
+    @keyframes waiting { to { transform: rotate(360deg); } }
+    :is(button,input,select,[tabindex]):focus-visible { outline: 2px solid #73d6ff; outline-offset: 2px; }
+    .card.selected, .arc-card.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .preset-btn[aria-pressed=true], .qty-choice[aria-pressed=true] {
+      background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+    }
+    .toast { overflow-wrap: anywhere; max-width: calc(100vw - 32px); border-radius: 12px; }
+    .toast.err, .toast.warn { border-left: 4px solid #ff877a; }
+    .toast.ok { border-left: 4px solid #56d794; }
+    .toast.warn { border-color: var(--accent); }
+    .toasts { max-height: 50vh; overflow-y: auto; }
+    .status-pill { max-width: 100%; }
+    #statusText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    @media (max-width: 1020px) {
+      .search-wrap { flex: 1 0 100%; max-width: none; }
+      .topbar, .filter-strip { padding: 10px 12px; }
+    }
+    @media (max-width: 780px), (max-height: 540px) {
+      html, body { height: auto; overflow: auto; }
+      body { display: block; }
+      .workspace { display: block; overflow: visible; }
+      .grid-scroll, .catalog-pane { max-height: 46vh; min-height: 170px; padding: 12px; }
+      .detail-panel, .side-pane { max-height: none; overflow: visible; border: 0; border-top: 1px solid var(--border); }
+      .detail-inner, .side-pane { padding: 12px; }
+      .item-grid, .arc-grid { grid-template-columns: repeat(auto-fill,minmax(min(155px,100%),1fr)); gap: 8px; }
+      .filter-strip { max-height: max(160px,32vh); }
+      #catRow, #categoryBar, #accountsBar, #playerChips {
+        flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; padding: 4px; scrollbar-width: thin;
+      }
+      :is(#catRow,#categoryBar,#accountsBar,#playerChips) > * { flex-shrink: 0; }
+      #raidSelect, .conn-bar input { min-width: 0 !important; max-width: 100%; }
+      .modal { max-height: 92vh; overflow: auto; max-width: 94vw; }
+      .toast { min-width: 0; }
+      .brand { flex: 1 0 100%; }
+      .search-wrap { flex-basis: 100%; max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button[aria-busy=true]::before { animation: none; }
+      button, .card, .arc-card { transition: none; }
+    }
+    .side-pane > .panel { flex-shrink: 0; }
+    .row2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .toast { width: max-content; white-space: pre-line; }
+    #distHint { color: var(--muted); font-size: 12px; }
+    @media (max-width: 390px) { .row2, .btn-row { grid-template-columns: 1fr; } }
+    #recentChoices:not([hidden]) {
+      display: flex; gap: 6px; align-items: center; flex: none; max-width: 100%;
+      overflow-x: auto; scrollbar-width: thin; padding: 4px; color: var(--muted); font-size: 12px;
+    }
+    #recentChoices button {
+      flex: none; max-width: 165px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-hi);
+      font-size: 12px; cursor: pointer; background: var(--surface-2); color: var(--text);
+    }
+    #recentChoices button:hover { border-color: var(--accent); color: var(--accent); }
+    .stepper input, #qtyInput, #distInput { font-variant-numeric: tabular-nums; }
+    .chip.qty-choice { flex: 1; padding: 5px 2px; justify-content: center; border-radius: 6px; }
+    .dist-preset { padding: 6px 0; font-size: 12px; }
+    #selTitle, #selDesc, .log-item { overflow-wrap: anywhere; }
+    @media (max-width: 780px) {
+      .sel-preview { height: 124px; }
+      .strip-row > :is(#categoryBar,#accountsBar,#catRow,#playerChips):not(:empty) { flex: 1 0 100%; }
+    }
+    /* ARC Spawner — catalog and inspection panel */
+    :root {
+      --bg: #090f16; --surface: #111b26; --surface-2: #192736; --surface-3: #23364a;
+      --border: #2a3a4b; --border-hi: #415972; --muted: #a2b6cb; --text: #f1f6fc;
+      --accent: #ffc363; --accent-dim: #ffc3631c;
+    }
+    .topbar {
+      background: linear-gradient(100deg,#1d2e3d,#101a26 48%,#132331);
+      box-shadow: inset 0 2px #ffc363; padding-block: 14px;
+    }
+    .brand { font-size: 18px; letter-spacing: -.4px; }
+    .brand-badge { background: none; color: var(--accent); box-shadow: none; }
+    .search-input { background: #09131e; border-color: #364c62; border-radius: 18px; }
+    .filter-strip { background: #101a25; gap: 10px; }
+    #catRow .cat.active { background: var(--accent); color: #101a26; border-color: var(--accent); }
+    #catRow .cat.active .count { color: #17222d; }
+    #catRow .cat { min-height: 31px; border-radius: 7px; }
+    #playerChips .chip.active { color: #78edda; border-color: #399a91; background: #163937; }
+    #playerChips .chip { border-radius: 7px; min-height: 28px; }
+    .filter-strip > .strip-row:last-child { border-top: 1px solid var(--border); padding-top: 9px; }
+    #raidSelect { width: min(330px,100%); }
+    #playerInput { flex: 1 0 135px; max-width: 240px; }
+    .catalog-pane { background: radial-gradient(ellipse at top left,#172938,transparent 65%),var(--bg); }
+    .arc-grid { gap: 13px; }
+    .arc-card { position: relative; min-width: 0; padding: 0 0 14px; background: #131e2b; overflow: hidden; }
+    .arc-card > :not(.arc-thumb) { margin-inline: 13px; }
+    .arc-card, .sel-preview { --tone: 96,184,239; }
+    [data-kind="Крупные летающие"] { --tone: 165,136,250; }
+    [data-kind="Малые наземные"] { --tone: 76,218,166; }
+    [data-kind="Крупные наземные"] { --tone: 255,144,88; }
+    [data-kind="Гигантские"] { --tone: 252,106,126; }
+    .arc-thumb, .sel-preview {
+      background: radial-gradient(ellipse at 50% 65%,rgba(var(--tone),.24),transparent 72%),
+        linear-gradient(#a5dfff09 1px,transparent 1px) center/24px 24px,
+        linear-gradient(90deg,#a5dfff09 1px,transparent 1px) center/24px 24px,#0c1520;
+      grid-template: minmax(0,1fr) / minmax(0,1fr); border-color: rgba(var(--tone),.4);
+    }
+    .arc-thumb { height: 145px; padding: 10px; border: 0; border-radius: 0; border-bottom: 1px solid rgba(var(--tone),.36); }
+    .arc-thumb::after { content:""; position:absolute; bottom:0; left:13px; width:36px; height:3px; background:rgb(var(--tone)); }
+    .arc-thumb.empty { display:grid; }
+    .arc-thumb.empty .arc-photo { display:none; }
+    .arc-thumb.empty::before { content:"◇"; font-size:48px; color:rgb(var(--tone)); }
+    .arc-photo { filter: drop-shadow(0 6px 9px #0008); }
+    .arc-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+    .arc-ru { font-size: 16px; overflow-wrap:anywhere; }
+    .arc-badge { order:-1; color:rgb(var(--tone)); background:none; border:0; font-size:11px; font-weight:700; padding:0; letter-spacing:.45px; text-transform:uppercase; white-space:normal; }
+    .arc-desc { font-size:12.5px; line-height:1.45; }
+    .arc-card:hover { border-color:rgb(var(--tone)); background:#1b2b3a; }
+    .arc-card.selected { background:#31291f; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+    .arc-card.selected .arc-ru { color:#ffda93; }
+    .arc-card.selected .arc-thumb { --tone:255,184,75; }
+    .arc-card.selected::after { content:"✓"; position:absolute; top:10px; left:10px; border-radius:50%; width:24px; text-align:center; background:var(--accent); color:#161b22; font:bold 14px/24px var(--sans); }
+    .side-pane { background:linear-gradient(165deg,#1c3040,#111b26 48%); }
+    .side-pane .panel { background:#101a25; border-color:#32485d; gap:11px; }
+    .side-pane .panel-title { color:#afc9de; letter-spacing:1.25px; }
+    #selTitle { font-size:20px !important; }
+    .sel-preview { padding: 12px; }
+    #spawnBtn { background:linear-gradient(110deg,#ffcf7b,#ffa832); min-height:43px; font-size:14px; }
+    #distHint { background:#15313f; color:#c7e8f6; padding:8px; border-radius:6px; }
+    .stepper button { flex-shrink:0; }
+    .stepper input { min-width:0; }
+    .cmd-preview { white-space:pre-wrap; overflow-wrap:anywhere; }
+    #actionHint { color:#ffda93; font-size:12px; }
+    #actionHint:empty { display:none; }
+    .modal-backdrop, #clearDialog::backdrop { background:#030911cf; backdrop-filter:blur(6px); }
+    .modal, #clearDialog { border-top:3px solid var(--accent); background:linear-gradient(145deg,#1e3346,#101923); }
+    #clearDialog { margin:auto; color:var(--text); border:1px solid #7d4744; border-top:3px solid #fa8378; border-radius:14px; padding:20px; width:min(410px,92vw); }
+    #clearTarget { color:#c1d5e8; margin:12px 0 20px; overflow-wrap:anywhere; }
+    @media(max-width:780px) {
+      .arc-thumb { height:112px; }
+      .arc-grid { gap:9px; }
+      .arc-ru { font-size:14px; }
+      #raidSelect { min-width:0; }
+    }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand">
-      <div class="brand-badge">A</div>
+      <div class="brand-badge" aria-hidden="true"><svg viewBox="0 0 36 36" width="32" height="32" fill="currentColor"><path d="M2 31 15 5h6l13 26h-7L18 13 9 31zM14 31l4-9 4 9z"/></svg></div>
       <div>ARES <span class="sub">ARC Spawner</span></div>
     </div>
     <button id="statusPill" class="status-pill offline">
@@ -332,7 +491,7 @@
       <button id="langEnBtn" class="lang-btn" type="button">EN</button>
     </div>
     <div class="search-wrap">
-      <input id="searchInput" class="search-input" type="text" />
+      <input id="searchInput" aria-keyshortcuts="/" class="search-input" type="text" />
       <span id="searchKbd" class="search-kbd">/</span>
       <button id="searchClear" class="search-clear">×</button>
     </div>
@@ -359,6 +518,7 @@
     </div>
 
     <div class="side-pane">
+        <div id="recentChoices" hidden></div>
       <div class="panel">
         <div id="selPanelTitle" class="panel-title"></div>
         <div id="selPreview" class="sel-preview empty"><img id="selPreviewImg" class="arc-photo" alt="" loading="lazy" /><div id="selClassBadge" class="arc-class-badge empty"><img id="selClassImg" alt="" /></div></div>
@@ -373,19 +533,26 @@
             <label id="qtyLabel" for="qtyInput"></label>
             <div class="stepper">
               <button type="button" id="qtyMinus">−</button>
-              <input id="qtyInput" class="ctrl-input" type="number" min="1" max="50" step="1" value="1" />
+              <input id="qtyInput" required class="ctrl-input" type="number" min="1" max="50" step="1" value="1" />
               <button type="button" id="qtyPlus">+</button>
+            </div>
+            <div class="dist-presets">
+              <button class="chip qty-choice" data-qty="1" type="button">×1</button>
+              <button class="chip qty-choice" data-qty="3" type="button">×3</button>
+              <button class="chip qty-choice" data-qty="5" type="button">×5</button>
+              <button class="chip qty-choice" data-qty="10" type="button">×10</button>
             </div>
           </div>
           <div class="field">
             <label id="distLabel" for="distInput"></label>
             <div class="stepper">
               <button type="button" id="distMinus">−</button>
-              <input id="distInput" class="ctrl-input" type="number" min="1" max="200" step="1" value="10" />
+              <input id="distInput" required class="ctrl-input" type="number" min="1" max="200" step="any" value="10" />
               <button type="button" id="distPlus">+</button>
             </div>
           </div>
         </div>
+        <div id="distHint"></div>
         <div class="dist-presets" id="distPresets">
           <button type="button" class="dist-preset" data-dist="5">5 m</button>
           <button type="button" class="dist-preset" data-dist="10">10 m</button>
@@ -396,6 +563,7 @@
           <label id="cmdPreviewLabel"></label>
           <div id="cmdPreview" class="cmd-preview">—</div>
         </div>
+        <div role="status" id="actionHint"></div>
         <button id="spawnBtn" class="btn-primary"></button>
         <div class="btn-row">
           <button id="dryRunBtn" class="btn-sec"></button>
@@ -410,7 +578,15 @@
     </div>
   </div>
 
-  <div id="connModal" class="modal-backdrop">
+  <dialog id="clearDialog" aria-labelledby="clearTitle">
+    <h3 id="clearTitle"></h3>
+    <p id="clearTarget"></p>
+    <div class="btn-row">
+      <button id="clearCancel" class="btn-sec" autofocus></button>
+      <button id="clearConfirm" class="btn-danger"></button>
+    </div>
+  </dialog>
+  <div id="connModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="connModalTitle">
     <div class="modal">
       <h3 id="connModalTitle"></h3>
       <div class="field">
@@ -437,8 +613,27 @@
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" role="status" aria-live="polite" class="toast"></div>
   <script>
+    function matchText(value) {
+      return String(value).toLowerCase().replaceAll("ё", "е").replace(/[_./-]+/g, " ");
+    }
+
+    function cardKeys(card) {
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-pressed", card.classList.contains("selected"));
+      card.onkeydown = e => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        if (e.repeat) return;
+        card.click();
+        const qty = document.getElementById("qtyInput");
+        if (!qty.disabled) { qty.focus(); qty.select(); }
+      };
+    }
+
+
     const LANG_STORAGE_KEY = "ares_arc_spawner_lang";
 
     const CAT_I18N = {
@@ -462,7 +657,7 @@
         hostOffline: "ARES-Host офлайн",
         connBtn: "Подключение",
         refreshBtn: "Обновить рейды",
-        searchPh: "Поиск ARC (Оса, Wasp, Бастион, Bastion...)",
+        searchPh: "Название, класс или ID ARC",
         searchClear: "Очистить",
         catLabel: "Категория:",
         raidLabel: "Рейд:",
@@ -476,13 +671,13 @@
         resetFilters: "Сбросить фильтры",
         shownFmt: (a, b) => `Показано: ${a} / ${b}`,
         selPanelTitle: "Выбранный ARC",
-        selDescFallback: "Выберите карточку слева",
+        selDescFallback: "Выберите ARC в каталоге",
         paramsPanelTitle: "Параметры спавна",
         qtyLabel: "Количество",
-        distLabel: "Удалённость (м)",
+        distLabel: "Дистанция (м)",
         cmdPreviewLabel: "Команда (предпросмотр)",
-        spawnBtn: "Заспавнить ARC",
-        dryRunBtn: "Тест (dry-run)",
+        spawnBtn: "Создать ARC",
+        dryRunBtn: "Проверка без запуска",
         despawnAllBtn: "Убрать все ARC",
         logPanelTitle: "Журнал",
         logEmpty: "Пока пусто",
@@ -496,7 +691,7 @@
         tokRemote: "Задан отдельный удалённый токен (не отображается).",
         tokLocal: "Используется общий локальный токен из ares-host.conf (не отображается).",
         tokMissing: "Локальный токен не найден — укажите токен вручную.",
-        connSendDistLabel: "Отправлять дистанцию 3-м аргументом (spawn-arc <arc> <player> <distance-metres>)",
+        connSendDistLabel: "Указывать дистанцию при создании ARC",
         connSaveBtn: "Сохранить",
         connCloseBtn: "Закрыть",
         saveErr: "Ошибка сохранения",
@@ -506,7 +701,7 @@
         pickArc: "Выберите ARC",
         pickPlayer: "Укажите рейдера",
         costPrefix: "cost",
-        dryRunMsg: (cmd) => `Тест (dry-run): команда сформирована (${cmd})`,
+        dryRunMsg: (cmd) => `Проверка без запуска: команда сформирована (${cmd})`,
         spawnedMsg: (ok, total, name, player) => `Заспавнено: ${ok}/${total} (${name}) перед ${player}`,
         despawnLabel: "Очистка всех ARC",
       },
@@ -521,7 +716,7 @@
         hostOffline: "ARES-Host offline",
         connBtn: "Connection",
         refreshBtn: "Refresh raids",
-        searchPh: "Search ARC (Wasp, Bastion, Turret...)",
+        searchPh: "ARC name, class or ID",
         searchClear: "Clear",
         catLabel: "Category:",
         raidLabel: "Raid:",
@@ -535,13 +730,13 @@
         resetFilters: "Reset filters",
         shownFmt: (a, b) => `Shown: ${a} / ${b}`,
         selPanelTitle: "Selected ARC",
-        selDescFallback: "Select a card on the left",
+        selDescFallback: "Select an ARC from the catalog",
         paramsPanelTitle: "Spawn parameters",
         qtyLabel: "Quantity",
         distLabel: "Distance (m)",
         cmdPreviewLabel: "Command preview",
         spawnBtn: "Spawn ARC",
-        dryRunBtn: "Test (dry-run)",
+        dryRunBtn: "Preview only",
         despawnAllBtn: "Despawn all ARCs",
         logPanelTitle: "Log",
         logEmpty: "Empty",
@@ -555,7 +750,7 @@
         tokRemote: "Dedicated remote token saved (hidden).",
         tokLocal: "Using shared local token from ares-host.conf (hidden).",
         tokMissing: "Local token not found — enter a token manually.",
-        connSendDistLabel: "Send distance as 3rd argument (spawn-arc <arc> <player> <distance-metres>)",
+        connSendDistLabel: "Include distance when spawning ARC",
         connSaveBtn: "Save",
         connCloseBtn: "Close",
         saveErr: "Failed to save",
@@ -607,7 +802,7 @@
       el.textContent = msg;
       el.className = "toast show" + (kind ? " " + kind : "");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      toast._t = setTimeout(() => el.classList.remove("show"), kind === "err" || kind === "warn" ? 8000 : 3800);
     }
 
     function escapeHtml(s) {
@@ -635,10 +830,16 @@
       $("statusPill").title = tr("statusTitle");
       $("connBtn").textContent = tr("connBtn");
       $("refreshBtn").textContent = tr("refreshBtn");
-      $("searchInput").placeholder = tr("searchPh");
+      document.getElementById("searchInput").placeholder = tr("searchPh");
+      document.getElementById("searchInput").setAttribute("aria-label", document.getElementById("searchInput").placeholder);
+      document.getElementById("searchClear").setAttribute("aria-label", state.lang === "en" ? "Clear search" : "Очистить поиск");
+      document.getElementById("spawnBtn").setAttribute("aria-keyshortcuts", "Enter");
+      document.getElementById("qtyInput").title = state.lang === "en" ? "Enter to send" : "Enter — отправить";
       $("searchClear").title = tr("searchClear");
       $("catLabel").textContent = tr("catLabel");
       $("raidLabel").textContent = tr("raidLabel");
+      $("raidSelect").setAttribute("aria-labelledby", "raidLabel");
+      $("playerInput").setAttribute("aria-labelledby", "targetLabel");
       $("targetLabel").textContent = tr("targetLabel");
       $("playerInput").placeholder = tr("playerPh");
       $("selPanelTitle").textContent = tr("selPanelTitle");
@@ -680,15 +881,36 @@
       applyLanguage();
     }
 
+    function chooseText(ru, en) { return state.lang === "en" ? en : ru; }
+
     function updatePreview() {
       const arc = state.selectedArc ? state.selectedArc.name : "<arc>";
-      const rid = $("raidSelect").value || "<raid-id>";
+      const raidId = $("raidSelect").value;
+      const rid = raidId || "<raid-id>";
       const player = $("playerInput").value.trim() || "<player>";
       const qty = Math.max(1, Math.min(50, parseInt($("qtyInput").value, 10) || 1));
       const dist = Math.max(1, Math.min(200, parseFloat($("distInput").value) || 5));
       const parts = ["raid", rid, "spawn-arc", arc, player];
       if (state.sendDistanceArg) parts.push(String(dist));
       $("cmdPreview").textContent = parts.join(" ") + (qty > 1 ? `  (×${qty})` : "");
+      const enabled = state.sendDistanceArg;
+      $("distHint").hidden = enabled;
+      $("distHint").textContent = state.lang === "en" ? "Distance is off. Enable it in connection settings." : "Дистанция не отправляется. Включите её в настройках подключения.";
+      document.querySelectorAll("#distInput,#distMinus,#distPlus,.dist-preset").forEach(b => b.disabled = !enabled);
+      document.querySelectorAll(".qty-choice").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.qty) === qty));
+      const missing = !state.selectedArc ? tr("pickArc") : !$("playerInput").value.trim() ? tr("pickPlayer") : "";
+      const ambiguous = !$("raidSelect").value && state.raids.filter(r => !r.starting).length > 1;
+      const pickRaid = chooseText("Выберите активный рейд.", "Select an active raid.");
+      const hint = missing || (ambiguous || state.lostRaid ? pickRaid : "");
+      $("actionHint").textContent = hint || (raidId ? "" :
+        chooseText("Автовыбор работает при одном активном рейде.", "Auto-select requires one active raid."));
+      $("spawnBtn").disabled = !!state.busy || !!hint;
+      $("dryRunBtn").disabled = !!state.busy || !!missing;
+      $("despawnAllBtn").disabled = !!state.busy || !$("raidSelect").value;
+      $("despawnAllBtn").title = $("raidSelect").value ? tr("despawnAllBtn") : pickRaid;
+      $("spawnBtn").title = hint || tr("spawnBtn");
+      $("dryRunBtn").title = missing || tr("dryRunBtn");
+      $("raidSelect").title = $("raidSelect").selectedOptions[0]?.textContent || "";
       document.querySelectorAll(".dist-preset").forEach((b) => {
         b.classList.toggle("active", parseFloat(b.dataset.dist) === dist);
       });
@@ -697,6 +919,7 @@
     function renderSelectedPanel() {
       const arc = state.selectedArc;
       const box = $("selPreview");
+      box.dataset.kind = arc?.category || "";
       const img = $("selPreviewImg");
       const clsBadge = $("selClassBadge");
       const clsImg = $("selClassImg");
@@ -729,7 +952,7 @@
         clsBadge.classList.add("empty");
         clsImg.removeAttribute("src");
       }
-      $("selTitle").textContent = state.lang === "en" ? arc.name : `${arc.ruName} (${arc.name})`;
+      $("selTitle").textContent = state.lang === "en" || !arc.ruName || arc.ruName === arc.name ? arc.name : `${arc.ruName} (${arc.name})`;
       const metaLine = clsName ? `${catLabel(arc.category)} · ${clsName}` : catLabel(arc.category);
       $("selDesc").textContent = `${metaLine} — ${arcDisplayDesc(arc)}`;
     }
@@ -751,19 +974,19 @@
     }
 
     function renderArcs() {
-      const q = state.search.trim().toLowerCase();
-      const filtered = state.arcs.filter((a) => {
+      const terms = matchText(state.search).trim().split(/\s+/);
+      const filtered = state.arcs.filter(a => {
         if (state.category !== "Все" && a.category !== state.category) return false;
-        if (!q) return true;
-        return (
-          (a.ruName || "").toLowerCase().includes(q) ||
-          (a.name || "").toLowerCase().includes(q) ||
-          (a.description || "").toLowerCase().includes(q) ||
-          (a.enDescription || "").toLowerCase().includes(q) ||
-          (a.classPath || "").toLowerCase().includes(q)
-        );
+        const text = matchText([a.ruName, a.name, a.id, a.arcClass, a.arcClassRu, a.category,
+          catLabel(a.category), a.description, a.enDescription, a.classPath].join(" "));
+        return terms.every(term => text.includes(term));
       });
-
+      if (!filtered.includes(state.selectedArc)) {
+        state.selectedArc = filtered.length === 1 ? filtered[0] : null;
+        renderSelectedPanel();
+        updatePreview();
+      }
+      $("arcGrid").parentElement.scrollTop = 0;
       const sc = $("shownCount");
       if (sc) sc.textContent = tr("shownFmt")(filtered.length, state.arcs.length);
       const grid = $("arcGrid");
@@ -797,7 +1020,7 @@
           : "";
         const thumbHtml = arc.icon
           ? `<div class="arc-thumb"><img class="arc-photo" src="/icon/${encodeURIComponent(arc.icon)}" alt="${escapeHtml(arc.name)}" loading="lazy" onerror="this.parentElement.classList.add('empty')" />${clsBadgeHtml}</div>`
-          : "";
+          : `<div class="arc-thumb empty">${clsBadgeHtml}</div>`;
         const dispName = arcDisplayName(arc);
         const enSubHtml = dispName.toLowerCase() !== (arc.name || "").toLowerCase()
           ? `<div class="arc-en">${escapeHtml(arc.name)}</div>`
@@ -811,6 +1034,9 @@
           ${enSubHtml}
           <div class="arc-desc">${escapeHtml(arcDisplayDesc(arc))}</div>
         `;
+        card.dataset.kind = arc.category;
+        card.dataset.arc = arc.name;
+        cardKeys(card);
         card.onclick = () => selectArc(arc);
         grid.appendChild(card);
       }
@@ -819,7 +1045,11 @@
     function selectArc(arc) {
       state.selectedArc = arc;
       renderSelectedPanel();
-      renderArcs();
+      document.querySelectorAll(".arc-card").forEach(card => {
+        const active = card.dataset.arc === arc.name;
+        card.classList.toggle("selected", active);
+        card.setAttribute("aria-pressed", active);
+      });
       updatePreview();
     }
 
@@ -839,6 +1069,10 @@
         seen.add(acc.toLowerCase());
         items.push({ value: acc, label: acc });
       }
+      if (!state.initialPlayer && items.length) {
+        state.initialPlayer = true;
+        if (!$("playerInput").value.trim()) $("playerInput").value = items[0].value;
+      }
       const current = $("playerInput").value.trim().toLowerCase();
       for (const it of items.slice(0, 8)) {
         const btn = document.createElement("button");
@@ -850,9 +1084,6 @@
           updatePreview();
         };
         box.appendChild(btn);
-      }
-      if (!$("playerInput").value.trim() && items.length) {
-        $("playerInput").value = items[0].value;
       }
       updatePreview();
     }
@@ -869,8 +1100,11 @@
         opt.textContent = `${r.id.slice(0, 8)} · ${r.scenario}${r.condition ? " (" + r.condition + ")" : ""} · ${pl}`;
         sel.appendChild(opt);
       }
-      if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
-      else if (state.raids.length === 1 && !state.raids[0].starting) sel.value = state.raids[0].id;
+      const running = state.raids.filter(r => !r.starting);
+      if (prev && running.some(r => r.id === prev)) sel.value = prev;
+      else if (prev) state.lostRaid = true;
+      else if (!state.lostRaid && running.length === 1) sel.value = running[0].id;
+      if (state.lostRaid || running.length > 1) sel.options[0].textContent = chooseText("Выберите рейд…", "Choose a raid…");
       updatePreview();
     }
 
@@ -884,28 +1118,82 @@
       return e.message || "";
     }
 
+    function findArcByName(name) {
+      if (!name || name === "ALL") return null;
+      return state.arcs.find(a => a.name === name) || null;
+    }
+
+    function selectArcFromLog(choice) {
+      if (!choice) return;
+      state.category = "Все";
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      renderCategories();
+      syncSearchChrome();
+      renderArcs();
+      selectArc(choice);
+      const card = document.querySelector(".arc-card.selected");
+      if (card) card.scrollIntoView({ block: "nearest" });
+    }
+
+    function renderRecent(entries) {
+      const row = document.getElementById("recentChoices");
+      row.textContent = state.lang === "en" ? "Recent" : "Недавние";
+      const seen = new Set();
+      for (const entry of entries) {
+        if (!entry.ok || entry.dryRun || entry.arc === "ALL") continue;
+        const choice = findArcByName(entry.arc);
+        if (!choice || seen.has(choice)) continue;
+        seen.add(choice);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = arcDisplayName(choice);
+        button.title = (state.lang === "en" ? "Select only · " : "Только выбрать · ") + button.textContent;
+        button.onclick = () => selectArcFromLog(choice);
+        row.appendChild(button);
+        if (seen.size === 5) break;
+      }
+      row.hidden = !seen.size;
+    }
+
     function renderLog(entries) {
       state.lastLog = entries || [];
+      renderRecent(state.lastLog);
       const list = $("logList");
       if (!state.lastLog.length) {
         list.innerHTML = `<div style="color:var(--muted);font-size:11.5px;">${escapeHtml(tr("logEmpty"))}</div>`;
         return;
       }
+      const pickHint = state.lang === "en" ? "Select only" : "Только выбрать";
       list.innerHTML = state.lastLog.map((e) => {
         const title = e.arc === "ALL"
           ? (state.lang === "en" ? tr("despawnLabel") : (e.ruName || tr("despawnLabel")))
           : (state.lang === "en" ? (e.arc || "-") : (e.ruName || e.arc));
+        const canPick = Boolean(e.ok && !e.dryRun && findArcByName(e.arc));
+        const attrs = canPick
+          ? ` role="button" tabindex="0" data-pick-arc="${escapeHtml(e.arc)}" title="${escapeHtml(pickHint)}"`
+          : "";
         return `
-          <div class="log-item ${e.ok ? "ok" : "err"}">
+          <div class="log-item ${e.ok ? "ok" : "err"}${canPick ? " pickable" : ""}"${attrs}>
             <div><span class="log-time">${escapeHtml(e.time || "")}</span> · <b>${escapeHtml(title)}</b> → ${escapeHtml(e.player || "-")}</div>
             <div style="color:var(--muted);margin-top:2px;">${escapeHtml(formatLogMessage(e))}</div>
           </div>
         `;
       }).join("");
+      list.querySelectorAll(".log-item.pickable").forEach((node) => {
+        const pick = () => selectArcFromLog(findArcByName(node.getAttribute("data-pick-arc")));
+        node.onclick = pick;
+        node.onkeydown = (ev) => {
+          if (ev.key !== "Enter" && ev.key !== " ") return;
+          ev.preventDefault();
+          if (!ev.repeat) pick();
+        };
+      });
     }
 
     async function loadCatalog() {
       const r = await fetch("/api/catalog");
+      if (!r.ok) throw new Error("HTTP " + r.status);
       const data = await r.json();
       state.arcs = data.arcs || [];
       state.categories = data.categories || [];
@@ -936,6 +1224,7 @@
 
     async function refreshRaidsAndAccounts() {
       const [rr, ar] = await Promise.all([fetch("/api/raids"), fetch("/api/accounts")]);
+      if (!rr.ok || !ar.ok) throw new Error("HTTP " + (!rr.ok ? rr.status : ar.status));
       const rd = await rr.json();
       const ad = await ar.json();
       state.raids = rd.raids || [];
@@ -947,8 +1236,36 @@
 
     async function refreshLog() {
       const r = await fetch("/api/log");
+      if (!r.ok) throw new Error("HTTP " + r.status);
       const d = await r.json();
+      $("logPanelTitle").textContent = tr("logPanelTitle");
       renderLog(d.log || []);
+    }
+
+    function reportFailure(error) {
+      const reason = state.lang === "en" ? "Check the connection and log before retrying." : "Проверьте подключение и журнал перед повтором.";
+      toast(reason + " " + error.message, "err");
+    }
+
+    async function runAction(btn, request) {
+      if (state.busy || btn.disabled) return;
+      state.busy = true;
+      btn.setAttribute("aria-busy", "true");
+      updatePreview();
+      const started = performance.now();
+      try {
+        await request();
+        await refreshLog().catch(() => {
+          $("logPanelTitle").textContent = tr("logPanelTitle") + (state.lang === "en" ? " · stale" : " · не обновлён");
+        });
+      } catch (error) {
+        reportFailure(error);
+      } finally {
+        await new Promise(resolve => setTimeout(resolve, Math.max(0, 600 - (performance.now() - started))));
+        state.busy = false;
+        btn.removeAttribute("aria-busy");
+        updatePreview();
+      }
     }
 
     async function doSpawn(dryRun) {
@@ -959,13 +1276,14 @@
       const distance = Math.max(1, Math.min(200, parseFloat($("distInput").value) || 5));
       const raidId = $("raidSelect").value;
       const btn = dryRun ? $("dryRunBtn") : $("spawnBtn");
-      btn.disabled = true;
-      try {
+      if (!$("qtyInput").reportValidity() || (state.sendDistanceArg && !$("distInput").reportValidity())) return;
+      const arcName = state.selectedArc.name;
+      return runAction(btn, async () => {
         const r = await fetch("/api/spawn", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            arc: state.selectedArc.name,
+            arc: arcName,
             player,
             raidId,
             qty,
@@ -975,21 +1293,21 @@
           }),
         });
         const d = await r.json();
-        if (state.lang === "en") {
-          if (d.dryRun) toast(tr("dryRunMsg")(d.command_sample || ""));
-          else if (typeof d.spawned === "number" && d.spawned > 0) toast(tr("spawnedMsg")(d.spawned, qty, state.selectedArc.name, player));
-          else toast(d.error || d.message || tr("done"));
+        if (!r.ok || !d.ok) {
+          const failed = d.results?.find(row => !row.ok);
+          const detail = failed?.message || failed?.lines?.[0];
+          toast([d.error || d.message || ("HTTP " + r.status), detail].filter(Boolean).join("\n"), d.spawned ? "warn" : "err");
+        } else if (d.dryRun) {
+          toast(tr("dryRunMsg")(d.command_sample || ""), "ok");
         } else {
-          toast(d.message || d.error || tr("done"));
+          toast(state.lang === "en" ? tr("spawnedMsg")(d.spawned, qty, arcName, player) : d.message || tr("done"), "ok");
         }
-        await refreshLog();
-      } finally {
-        btn.disabled = false;
-      }
+      });
     }
 
     async function openConnModal() {
       const r = await fetch("/api/connection");
+      if (!r.ok) throw new Error("HTTP " + r.status);
       const c = await r.json();
       $("connMode").value = c.connectionMode || "local";
       $("connUrl").value = c.remoteUrl || "";
@@ -999,6 +1317,7 @@
         ? tr("tokRemote")
         : (c.hasLocalToken ? tr("tokLocal") : tr("tokMissing"));
       $("connModal").classList.add("open");
+      $("connMode").focus();
     }
 
     async function saveConnModal() {
@@ -1014,12 +1333,13 @@
       });
       const d = await r.json();
       if (!r.ok || !d.ok) {
-        toast(state.lang === "en" ? tr("saveErr") : (d.message || d.error || tr("saveErr")));
+        toast(d.message || d.error || tr("saveErr"), "err");
         return;
       }
       state.sendDistanceArg = !!d.sendDistanceArg;
-      $("connModal").classList.remove("open");
+      closeConnection();
       toast(tr("saved"));
+      updatePreview();
       await refreshStatus();
       await refreshRaidsAndAccounts();
     }
@@ -1057,6 +1377,9 @@
       renderArcs();
       $("searchInput").focus();
     };
+    document.querySelectorAll(".qty-choice").forEach(btn => {
+      btn.onclick = () => { $("qtyInput").value = btn.dataset.qty; updatePreview(); };
+    });
     document.querySelectorAll(".dist-preset").forEach((btn) => {
       btn.onclick = () => {
         $("distInput").value = btn.dataset.dist;
@@ -1064,20 +1387,31 @@
       };
     });
     window.addEventListener("keydown", (e) => {
+      if ($("clearDialog").open || e.isComposing || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.key === "Enter" && !$("connModal").classList.contains("open")) {
+        if (e.target === $("searchInput")) {
+          e.preventDefault();
+          document.querySelector(".arc-card")?.focus();
+        } else if (["qtyInput", "distInput", "playerInput"].includes(e.target.id)) {
+          e.preventDefault();
+          $("spawnBtn").click();
+        }
+      }
       const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
-      if (e.key === "/" && tag !== "input" && tag !== "textarea" && tag !== "select") {
+      const isEditable = tag === "input" || tag === "textarea" || tag === "select";
+      if (e.key === "/" && !$("connModal").classList.contains("open") && !isEditable) {
         e.preventDefault();
         $("searchInput").focus();
         $("searchInput").select();
       } else if (e.key === "Escape") {
         if ($("connModal").classList.contains("open")) {
-          $("connModal").classList.remove("open");
-        } else if (state.search || document.activeElement === $("searchInput")) {
+          closeConnection();
+        } else if (document.activeElement === $("searchInput") || (state.search && !isEditable)) {
           $("searchInput").value = "";
           state.search = "";
           syncSearchChrome();
           renderArcs();
-          $("searchInput").blur();
+          if (document.activeElement === $("searchInput")) $("searchInput").blur();
         }
       }
     });
@@ -1088,34 +1422,84 @@
     $("qtyInput").addEventListener("input", updatePreview);
     $("distInput").addEventListener("input", updatePreview);
     $("playerInput").addEventListener("input", () => { renderPlayers(); updatePreview(); });
-    $("raidSelect").addEventListener("change", updatePreview);
+    $("raidSelect").addEventListener("change", () => { state.lostRaid = false; updatePreview(); });
     $("spawnBtn").onclick = () => doSpawn(false);
     $("dryRunBtn").onclick = () => doSpawn(true);
-    $("despawnAllBtn").onclick = async () => {
+    $("despawnAllBtn").onclick = () => {
+      const raid = $("raidSelect");
+      if (!raid.value || state.busy) return;
+      $("clearTitle").textContent = chooseText("Убрать все ARC из рейда?", "Despawn all ARCs in this raid?");
+      $("clearTarget").textContent = raid.selectedOptions[0].textContent + " · " + raid.value;
+      $("clearCancel").textContent = chooseText("Отмена", "Cancel");
+      $("clearConfirm").textContent = tr("despawnAllBtn");
+      $("clearDialog").dataset.raid = raid.value;
+      $("clearDialog").showModal();
+    };
+    $("clearCancel").onclick = () => $("clearDialog").close();
+    $("clearConfirm").onclick = () => {
+      const raidId = $("clearDialog").dataset.raid;
+      $("clearDialog").close();
+      if (raidId !== $("raidSelect").value || !raidId) {
+        toast(chooseText("Рейд изменился. Проверьте выбор.", "Raid changed. Check your selection."), "warn");
+        return;
+      }
+      runAction($("despawnAllBtn"), () => clearRaid(raidId));
+    };
+
+    async function clearRaid(raidId) {
       const r = await fetch("/api/despawn-all", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ raidId: $("raidSelect").value }),
+        body: JSON.stringify({ raidId }),
       });
       const d = await r.json();
-      toast(d.message || d.error || tr("done"));
-      await refreshLog();
+      toast(d.message || d.error || (r.ok && d.ok ? tr("done") : "HTTP " + r.status), r.ok && d.ok ? "ok" : "err");
+    }
+    $("refreshBtn").onclick = async () => {
+      const button = $("refreshBtn");
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      try {
+        await refreshStatus();
+        await Promise.all([refreshRaidsAndAccounts(), refreshLog()]);
+        if (state.lastStatus?.online) toast(tr("refreshed"), "ok");
+        else toast($("statusText").textContent, "err");
+      } catch (error) { reportFailure(error); }
+      finally { button.disabled = false; button.removeAttribute("aria-busy"); }
     };
-    $("refreshBtn").onclick = async () => { await refreshStatus(); await refreshRaidsAndAccounts(); toast(tr("refreshed")); };
-    $("connBtn").onclick = openConnModal;
-    $("statusPill").onclick = openConnModal;
-    $("connCloseBtn").onclick = () => $("connModal").classList.remove("open");
-    $("connSaveBtn").onclick = saveConnModal;
+    $("connBtn").onclick = () => openConnModal().catch(reportFailure);
+    $("statusPill").onclick = () => openConnModal().catch(reportFailure);
+    function closeConnection() {
+      $("connModal").classList.remove("open");
+      $("connToken").value = "";
+      $("connBtn").focus();
+    }
+    $("connCloseBtn").onclick = closeConnection;
+    $("connSaveBtn").onclick = async () => {
+      const button = $("connSaveBtn");
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      try { await saveConnModal(); }
+      catch (error) { reportFailure(error); }
+      finally { button.disabled = false; button.removeAttribute("aria-busy"); }
+    };
+    $("connModal").addEventListener("keydown", e => {
+      if (e.key === "Tab") {
+        if (e.shiftKey && e.target === $("connMode")) { e.preventDefault(); $("connCloseBtn").focus(); }
+        if (!e.shiftKey && e.target === $("connCloseBtn")) { e.preventDefault(); $("connMode").focus(); }
+      }
+      if (e.key === "Enter" && !e.repeat && !e.isComposing && ["connUrl","connToken"].includes(e.target.id)) {
+        e.preventDefault();
+        $("connSaveBtn").click();
+      }
+    });
 
     (async () => {
       startLifecycleHooks();
       applyLanguage();
-      await loadCatalog();
-      await refreshStatus();
-      await refreshRaidsAndAccounts();
-      await refreshLog();
       setInterval(refreshStatus, 8000);
-    })();
+      await Promise.all([loadCatalog().then(refreshLog), refreshStatus(), refreshRaidsAndAccounts()]);
+    })().catch(reportFailure);
   </script>
 </body>
 </html>
